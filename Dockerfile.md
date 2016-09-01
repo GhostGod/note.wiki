@@ -1,48 +1,39 @@
-FROM centos
+    FROM centos
 
-WORKDIR /
+    WORKDIR /
+    COPY jdk-8u51-linux-x64.rpm /
+    COPY apache-tomcat-8.0.36.tar.gz /
 
-COPY jdk-8u51-linux-x64.rpm /
+    # Update timezone
+    ENV TZ=Asia/Shanghai
 
-COPY apache-tomcat-8.0.36.tar.gz /
+    # Set Encoding
+    #RUN /bin/echo -e "LANG=\"zh_CN.UTF-8\"" > /etc/default/local
+    ENV LANG zh_CN.UTF-8
 
-# Update timezone
+    # Install jdk
+    RUN rpm -ivh jdk-8u51-linux-x64.rpm
 
-ENV TZ=Asia/Shanghai
+    #config java environment
+    ENV JAVA_HOME /usr/java/jdk1.8.0_51
+    ENV JRE_HOME $JAVA_HOME/jre
+    ENV CLASSPATH .:$JAVA_HOME/lib:$JRE_HOME/lib
+    ENV PATH $PATH:$JAVA_HOME/bin
 
-# Set Encoding
-#RUN /bin/echo -e "LANG=\"zh_CN.UTF-8\"" > /etc/default/local
-ENV LANG zh_CN.UTF-8
+    # Install tomcat8
+    RUN tar -xzvf apache-tomcat-8.0.36.tar.gz
+    RUN mv /apache-tomcat-8.0.36/ /tomcat8/
 
-# Install jdk
+    #config tomcat environment
+    ENV CATALINA_HOME /tomcat8
+    ENV CATALINA_OPTS -Dfile.encoding="UTF-8"
 
-RUN rpm -ivh jdk-8u51-linux-x64.rpm
+    # Expose ports.  
+    EXPOSE 8080
 
-#config java environment
+    # Delete jdk and tomcat
+    RUN rm /jdk-8u51-linux-x64.rpm
+    RUN rm /apache-tomcat-8.0.36.tar.gz
 
-ENV JAVA_HOME /usr/java/jdk1.8.0_51
-
-ENV JRE_HOME $JAVA_HOME/jre
-
-ENV CLASSPATH .:$JAVA_HOME/lib:$JRE_HOME/lib
-
-ENV PATH $PATH:$JAVA_HOME/bin
-
-# Install tomcat8
-RUN tar -xzvf apache-tomcat-8.0.36.tar.gz
-
-RUN mv /apache-tomcat-8.0.36/ /tomcat8/
-
-#config tomcat environment
-ENV CATALINA_HOME /tomcat8
-ENV CATALINA_OPTS -Dfile.encoding="UTF-8"
-
-# Expose ports.  
-EXPOSE 8080
-
-# Delete jdk and tomcat
-RUN rm /jdk-8u51-linux-x64.rpm
-RUN rm /apache-tomcat-8.0.36.tar.gz
-
-# Set tomcat startup
-CMD [ "/tomcat8/bin/catalina.sh", "run" ]
+    # Set tomcat startup   
+    CMD [ "/tomcat8/bin/catalina.sh", "run" ]    
