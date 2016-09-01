@@ -1,5 +1,7 @@
     FROM centos
 
+    MAINTAINER liuyang 745089707@qq.com
+
     WORKDIR /
     # yum install java-1.8.0-openjdk.x86_64
     # curl wget download
