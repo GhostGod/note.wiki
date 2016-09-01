@@ -1,6 +1,8 @@
     FROM centos
 
     WORKDIR /
+    # yum install java-1.8.0-openjdk.x86_64
+    # curl wget download
     COPY jdk-8u51-linux-x64.rpm /
     COPY apache-tomcat-8.0.36.tar.gz /
 
